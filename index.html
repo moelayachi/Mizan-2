@@ -1,196 +1,449 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mizan</title>
+    <title>Mizan | Catalogue de bijoux</title>
     <link href="./src/css/output.css" rel="stylesheet">
 </head>
 
 <body class="min-h-screen bg-stone-50 text-gray-900">
 
-    
+    <!-- HEADER -->
     <header class="bg-emerald-950 text-white">
-        <div class="max-w-6xl mx-auto px-6 py-6 flex justify-between items-center">
+        <div class="max-w-6xl mx-auto px-6 py-6 flex justify-between items-center flex-wrap gap-4">
+
             <div>
                 <h1 class="text-3xl font-bold text-amber-400">Mizan</h1>
-                <p class="text-sm text-gray-300">Cours des métaux précieux</p>
+                <p class="text-sm text-gray-300">Gestion du catalogue de bijoux</p>
             </div>
 
-            <button id="refresh-button"
-                class="bg-amber-400 text-emerald-950 px-4 py-2 rounded-lg font-semibold">
-                Actualiser
-            </button>
-        </div>
-    </header>
-
-
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-12">
-
-        
-        <section>
-            <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold">Cours des métaux</h2>
-                    <p class="text-gray-500 text-sm">
-                        Les prix actuels de l'or et de l'argent
-                    </p>
-                </div>
+            <div class="flex items-center gap-3">
 
                 <select id="currency-select"
-                    class="border rounded-lg p-2 bg-white">
+                    aria-label="Choisir la devise"
+                    class="bg-white text-gray-900 rounded-lg p-2">
                     <option value="MAD">MAD</option>
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
                 </select>
-            </div>
 
-            <p id="last-updated" class="text-sm text-gray-500 mb-4">
-                Dernière mise à jour : en attente
-            </p>
-
-            <p id="prices-status" role="status" aria-live="polite"
-                class="text-gray-600 mb-4">
-                Chargement des cours...
-            </p>
-
-            <button id="retry-button" hidden
-                class="mb-4 bg-emerald-900 text-white px-4 py-2 rounded-lg">
-                Réessayer
-            </button>
-
-            <!-- JavaScript will generate the price cards here -->
-            <div id="prices-container"
-                class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            </div>
-        </section>
-
-
-        <!-- PRICE HISTORY -->
-        <section class="bg-white rounded-2xl shadow-sm p-6">
-            <h2 class="text-2xl font-bold mb-2">Historique des prix</h2>
-
-            <p class="text-gray-500 mb-6">
-                Consultez l'évolution des cours.
-            </p>
-
-            <div class="flex flex-wrap gap-4 mb-6">
-
-                <select id="history-metal" class="border rounded-lg p-2">
-                    <option value="gold">Or</option>
-                    <option value="silver">Argent</option>
-                </select>
-
-                <select id="history-period" class="border rounded-lg p-2">
-                    <option value="7">7 derniers jours</option>
-                    <option value="30">30 derniers jours</option>
-                </select>
-
-                <button id="history-button"
-                    class="bg-emerald-900 text-white px-5 py-2 rounded-lg">
-                    Voir l'historique
+                <button id="theme-button"
+                    type="button"
+                    class="bg-emerald-800 px-4 py-2 rounded-lg">
+                    Mode sombre
                 </button>
 
             </div>
+        </div>
+    </header>
 
-            <p id="history-status" role="status" aria-live="polite">
-                Sélectionnez une période.
-            </p>
 
-            <!-- JavaScript will generate the chart here -->
-            <div id="history-chart" class="mt-6"></div>
+    <!-- MAIN -->
+    <main class="max-w-6xl mx-auto px-6 py-10 space-y-8">
+
+        <!-- OFFLINE BANNER -->
+        <div id="offline-banner"
+            role="status"
+            aria-live="polite"
+            hidden
+            class="bg-amber-100 text-amber-900 p-4 rounded-lg">
+            Données du <span id="cache-date"></span> (hors-ligne).
+        </div>
+
+
+        <!-- CATALOGUE HEADER -->
+        <section>
+            <div class="flex justify-between items-center flex-wrap gap-4">
+
+                <div>
+                    <h2 class="text-2xl font-bold">Catalogue de bijoux</h2>
+                    <p class="text-gray-500 text-sm">
+                        Gérez et consultez les articles de la bijouterie.
+                    </p>
+                </div>
+
+                <button id="add-article-button"
+                    type="button"
+                    class="bg-emerald-900 text-white px-5 py-3 rounded-lg font-semibold">
+                    + Ajouter un article
+                </button>
+
+            </div>
         </section>
 
 
-        <!-- JEWELRY ESTIMATOR -->
-        <section class="bg-emerald-950 text-white rounded-2xl p-8">
-            <h2 class="text-2xl font-bold text-amber-400 mb-2">
-                Estimateur de bijou
-            </h2>
+        <!-- CATALOGUE STATISTICS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-            <p class="text-gray-300 mb-6">
-                Estimez la valeur d'un bijou selon son poids.
-            </p>
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <p class="text-gray-500 text-sm">Nombre d'articles</p>
+                <p id="articles-count" class="text-2xl font-bold">0</p>
+            </div>
 
-            <form id="estimator-form" class="space-y-5">
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <p class="text-gray-500 text-sm">Mes favoris</p>
+                <p id="favorites-count" class="text-2xl font-bold">0</p>
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH AND FILTERS -->
+        <section class="bg-white rounded-2xl shadow-sm p-6">
+
+            <h3 class="text-lg font-bold mb-4">Rechercher et filtrer</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                 <div>
-                    <label for="weight-input" class="block mb-2">
-                        Poids en grammes
+                    <label for="search-input"
+                        class="block text-sm font-medium mb-2">
+                        Rechercher par titre
                     </label>
 
-                    <input
-                        type="number"
-                        id="weight-input"
-                        min="0"
-                        step="any"
-                        placeholder="Ex. 10"
-                        class="w-full p-3 rounded-lg text-gray-900 bg-white"
-                    >
-
-                    <p id="weight-error" role="alert"
-                        class="text-red-300 text-sm mt-2"></p>
+                    <input type="search"
+                        id="search-input"
+                        placeholder="Rechercher un article..."
+                        class="w-full border rounded-lg p-3">
                 </div>
 
+
                 <div>
-                    <label for="estimator-metal" class="block mb-2">
-                        Choisir le métal
+                    <label for="status-filter"
+                        class="block text-sm font-medium mb-2">
+                        Filtrer par statut
                     </label>
 
-                    <select id="estimator-metal"
-                        class="w-full p-3 rounded-lg text-gray-900 bg-white">
-                        <option value="gold">Or</option>
-                        <option value="silver">Argent</option>
+                    <select id="status-filter"
+                        class="w-full border rounded-lg p-3">
+
+                        <option value="all">Tous les statuts</option>
+                        <option value="available">Disponible</option>
+                        <option value="reserved">Réservé</option>
+                        <option value="sold">Vendu</option>
+
                     </select>
                 </div>
 
-                <button type="submit"
-                    class="bg-amber-400 text-emerald-950 font-bold px-6 py-3 rounded-lg">
-                    Calculer la valeur
+
+                <div>
+                    <label for="sort-select"
+                        class="block text-sm font-medium mb-2">
+                        Trier par
+                    </label>
+
+                    <select id="sort-select"
+                        class="w-full border rounded-lg p-3">
+
+                        <option value="title">Titre</option>
+                        <option value="price">Prix</option>
+                        <option value="date">Date</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button id="reset-filters-button"
+                    type="button"
+                    class="text-emerald-800 font-semibold hover:underline">
+                    Réinitialiser les filtres
                 </button>
+            </div>
 
-                <p id="estimate-result" aria-live="polite"
-                    class="text-xl font-bold"></p>
-
-            </form>
         </section>
 
 
-        <!-- REQUEST JOURNAL -->
-        <section class="bg-white rounded-2xl shadow-sm p-6">
+        <!-- REFRESH AND FEEDBACK -->
+        <section class="space-y-4">
 
-            <details>
-                <summary class="font-bold cursor-pointer text-lg">
-                    Journal des requêtes (Debug)
-                </summary>
+            <div class="flex justify-between items-center flex-wrap gap-3">
 
-                <div class="overflow-x-auto mt-4">
-                    <table class="w-full text-sm text-left">
-                        <thead>
-                            <tr class="border-b">
-                                <th class="p-3">Méthode</th>
-                                <th class="p-3">URL</th>
-                                <th class="p-3">Statut</th>
-                                <th class="p-3">Durée</th>
-                            </tr>
-                        </thead>
+                <h3 class="text-xl font-bold">Les articles</h3>
 
-                        <tbody id="request-log-body">
-                        </tbody>
-                    </table>
-                </div>
-            </details>
+                <button id="refresh-button"
+                    type="button"
+                    class="border border-emerald-900 text-emerald-900 px-4 py-2 rounded-lg">
+                    Rafraîchir
+                </button>
+
+            </div>
+
+            <p id="success-message"
+                role="status"
+                aria-live="polite"
+                hidden
+                class="bg-green-100 text-green-800 p-3 rounded-lg">
+            </p>
+
+            <div id="loading-state"
+                role="status"
+                aria-live="polite"
+                hidden
+                class="bg-white rounded-xl p-6 text-center">
+                Chargement des articles...
+            </div>
+
+            <div id="error-state"
+                role="alert"
+                hidden
+                class="bg-red-100 text-red-800 rounded-xl p-6">
+
+                <p id="error-message"></p>
+
+                <button id="retry-button"
+                    type="button"
+                    class="mt-3 bg-red-800 text-white px-4 py-2 rounded-lg">
+                    Réessayer
+                </button>
+
+            </div>
+
+            <div id="empty-state"
+                hidden
+                class="bg-white rounded-xl p-8 text-center">
+
+                <h3 class="font-bold text-lg">Aucun article</h3>
+
+                <p class="text-gray-500 mt-2">
+                    Aucun article n'est disponible pour le moment.
+                </p>
+
+            </div>
+
+            <div id="no-results-state"
+                hidden
+                class="bg-white rounded-xl p-8 text-center">
+
+                <h3 class="font-bold text-lg">Aucun résultat</h3>
+
+                <p class="text-gray-500 mt-2">
+                    Aucun article ne correspond à votre recherche.
+                </p>
+
+                <button id="reset-empty-filters-button"
+                    type="button"
+                    class="mt-4 text-emerald-800 font-semibold">
+                    Réinitialiser les filtres
+                </button>
+
+            </div>
+
+            <!-- JavaScript generates article cards here -->
+            <div id="articles-list"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
 
         </section>
 
     </main>
 
 
-    <footer class="bg-emerald-950 text-gray-300 text-center p-5">
+    <!-- ARTICLE FORM MODAL -->
+    <dialog id="article-dialog"
+        class="rounded-2xl shadow-xl p-0 w-11/12 max-w-lg">
+
+        <div class="p-6">
+
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="form-title" class="text-xl font-bold">
+                    Ajouter un article
+                </h2>
+
+                <button id="close-article-dialog"
+                    type="button"
+                    aria-label="Fermer"
+                    class="text-gray-500 text-2xl">
+                    &times;
+                </button>
+            </div>
+
+            <form id="article-form" class="space-y-4">
+
+                <input type="hidden" id="article-id">
+
+                <div>
+                    <label for="article-title"
+                        class="block text-sm font-medium mb-2">
+                        Titre
+                    </label>
+
+                    <input type="text"
+                        id="article-title"
+                        minlength="3"
+                        maxlength="80"
+                        required
+                        class="w-full border rounded-lg p-3">
+
+                    <p id="title-error"
+                        class="text-red-600 text-sm mt-1"
+                        role="alert"></p>
+                </div>
+
+
+                <div>
+                    <label for="article-description"
+                        class="block text-sm font-medium mb-2">
+                        Description
+                    </label>
+
+                    <textarea id="article-description"
+                        minlength="10"
+                        required
+                        rows="4"
+                        class="w-full border rounded-lg p-3"></textarea>
+
+                    <p id="description-error"
+                        class="text-red-600 text-sm mt-1"
+                        role="alert"></p>
+                </div>
+
+
+                <div>
+                    <label for="article-price"
+                        class="block text-sm font-medium mb-2">
+                        Prix
+                    </label>
+
+                    <input type="number"
+                        id="article-price"
+                        min="0.01"
+                        step="any"
+                        required
+                        class="w-full border rounded-lg p-3">
+
+                    <p id="price-error"
+                        class="text-red-600 text-sm mt-1"
+                        role="alert"></p>
+                </div>
+
+
+                <div>
+                    <label for="article-status"
+                        class="block text-sm font-medium mb-2">
+                        Statut
+                    </label>
+
+                    <select id="article-status"
+                        class="w-full border rounded-lg p-3">
+
+                        <option value="available">Disponible</option>
+                        <option value="reserved">Réservé</option>
+                        <option value="sold">Vendu</option>
+
+                    </select>
+                </div>
+
+
+                <div>
+                    <label for="article-date"
+                        class="block text-sm font-medium mb-2">
+                        Date
+                    </label>
+
+                    <input type="date"
+                        id="article-date"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+
+                <p id="form-error"
+                    role="alert"
+                    class="text-red-600 text-sm"></p>
+
+                <div class="flex justify-end gap-3 pt-3">
+
+                    <button id="cancel-article-button"
+                        type="button"
+                        class="border px-4 py-2 rounded-lg">
+                        Annuler
+                    </button>
+
+                    <button id="submit-article-button"
+                        type="submit"
+                        class="bg-emerald-900 text-white px-5 py-2 rounded-lg font-semibold">
+                        Enregistrer
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ARTICLE DETAILS MODAL -->
+    <dialog id="details-dialog"
+        class="rounded-2xl shadow-xl p-0 w-11/12 max-w-lg">
+
+        <div class="p-6">
+
+            <div class="flex justify-between items-center mb-5">
+
+                <h2 class="text-xl font-bold">Détails de l'article</h2>
+
+                <button id="close-details-dialog"
+                    type="button"
+                    aria-label="Fermer"
+                    class="text-gray-500 text-2xl">
+                    &times;
+                </button>
+
+            </div>
+
+            <div id="article-details" class="space-y-3">
+                <!-- JavaScript displays article details here -->
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <dialog id="delete-dialog"
+        class="rounded-2xl shadow-xl p-0 w-11/12 max-w-md">
+
+        <div class="p-6">
+
+            <h2 class="text-xl font-bold mb-3">
+                Confirmer la suppression
+            </h2>
+
+            <p class="text-gray-600 mb-6">
+                Voulez-vous vraiment supprimer cet article ?
+            </p>
+
+            <div class="flex justify-end gap-3">
+
+                <button id="cancel-delete-button"
+                    type="button"
+                    class="border px-4 py-2 rounded-lg">
+                    Annuler
+                </button>
+
+                <button id="confirm-delete-button"
+                    type="button"
+                    class="bg-red-700 text-white px-4 py-2 rounded-lg">
+                    Supprimer
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-emerald-950 text-gray-300 text-center p-5 mt-10">
         <p>Mizan &copy; 2026 / Bijouterie Al Andalous</p>
     </footer>
-
     <script type="module" src="./src/js/main.js"></script>
 
 </body>

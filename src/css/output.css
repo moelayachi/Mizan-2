@@ -527,6 +527,9 @@
     outline-width: 1px;
   }
   @media (hover: hover) {
+    .hover\:cursor-pointer:hover {
+      cursor: pointer;
+    }
     .hover\:underline:hover {
       text-decoration-line: underline;
     }
